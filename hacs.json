@@ -1,0 +1,6 @@
+{
+  "name": "Jaguar I-PACE Smart Charging",
+  "render_readme": true,
+  "country": "UA",
+  "homeassistant": "2024.8.0"
+}

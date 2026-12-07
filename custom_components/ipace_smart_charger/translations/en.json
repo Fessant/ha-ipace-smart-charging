@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Step 1: Jaguar I-PACE & Weather",
+        "description": "Select your car battery sensor, weather entity, and optional phone notify service (e.g. mobile_app_pixel_8_pro).",
+        "data": {
+          "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "weather_entity": "Weather Entity (for battery preheating)",
+          "mobile_notify_service": "Mobile App Notify Service (optional)"
+        }
+      },
+      "charger": {
+        "title": "Step 2: EV Charger (OCPP / Wallbox)",
+        "description": "Select the entities controlling your charging station.",
+        "data": {
+          "charger_switch": "Charge Control Switch",
+          "charger_current_number": "Maximum Current Control (A)",
+          "charger_status_sensor": "Connector Status Sensor",
+          "charger_energy_sensor": "Active Energy Import Register (kWh, optional)",
+          "charger_current_sensor": "Realtime Charging Current (A, optional)"
+        }
+      },
+      "grid": {
+        "title": "Step 3: Grid & Inverter (Optional)",
+        "description": "Select grid voltage/power and home ESS battery sensors for adaptive grid protection.",
+        "data": {
+          "grid_voltage_sensor": "Grid Voltage Sensor (V)",
+          "grid_power_sensor": "Grid Import Power Sensor (kW)",
+          "ess_battery_sensor": "Home ESS Battery SOC (%, optional)"
+        }
+      },
+      "schedule": {
+        "title": "Step 4: Power Outages Schedule (Optional)",
+        "description": "Select your power outages calendar (e.g. from svitlo_live) to automatically adjust night charging start.",
+        "data": {
+          "outages_calendar": "Outages Schedule Calendar"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Reconfigure Jaguar I-PACE Smart Charger",
+        "data": {
+          "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "weather_entity": "Weather Entity",
+          "mobile_notify_service": "Mobile App Notify Service",
+          "charger_switch": "Charge Control Switch",
+          "charger_current_number": "Maximum Current Control (A)",
+          "charger_status_sensor": "Connector Status Sensor",
+          "charger_energy_sensor": "Active Energy Import Register (kWh)",
+          "charger_current_sensor": "Realtime Charging Current (A)",
+          "grid_voltage_sensor": "Grid Voltage Sensor (V)",
+          "grid_power_sensor": "Grid Import Power Sensor (kW)",
+          "ess_battery_sensor": "Home ESS Battery SOC (%)",
+          "outages_calendar": "Outages Schedule Calendar"
+        }
+      }
+    }
+  }
+}
