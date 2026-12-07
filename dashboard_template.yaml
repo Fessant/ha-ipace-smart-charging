@@ -199,15 +199,14 @@ views:
             cache: false
             experimental:
               brush: true
+              color_threshold: true
             header:
-              show: true
-              show_states: true
-              colorize_states: true
+              show: false
             graph_span: 6h
             span:
               end: minute
             brush:
-              selection_span: 1h
+              selection_span: 20m
               apex_config:
                 chart:
                   height: 45
@@ -215,8 +214,8 @@ views:
                     enabled: true
                 grid:
                   padding:
-                    left: 22
-                    right: 22
+                    left: 25
+                    right: 30
                 yaxis:
                   show: false
                 xaxis:
@@ -227,7 +226,7 @@ views:
             update_interval: 15s
             apex_config:
               chart:
-                height: 155
+                height: 185
               legend:
                 show: false
               stroke:
@@ -240,20 +239,33 @@ views:
                 min: 195
                 max: 245
                 decimals: 0
-                apex_config: null
+                apex_config:
+                  tickAmount: 5
               - id: power
                 opposite: true
                 min: -6
                 max: 8
                 decimals: 2
-                apex_config: null
+                apex_config:
+                  tickAmount: 5
             series:
               - entity: sensor.garage_deye_grid_l1_voltage
                 name: Напруга
                 yaxis_id: voltage
                 type: line
                 stroke_width: 2
-                color: '#f59e0b'
+                color: '#22c55e'
+                color_threshold:
+                  - value: 195
+                    color: '#dc2626'
+                  - value: 215
+                    color: '#eab308'
+                  - value: 230
+                    color: '#22c55e'
+                  - value: 242
+                    color: '#facc15'
+                  - value: 250
+                    color: '#ffffff'
                 group_by:
                   func: avg
                   duration: 1m
@@ -291,6 +303,7 @@ views:
                   func: avg
                   duration: 1m
                   start_with_last: false
+
 
           # 4. Головні кнопки керування (із захистом подвійним тапом)
           - type: horizontal-stack
