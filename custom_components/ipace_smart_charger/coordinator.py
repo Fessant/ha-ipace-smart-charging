@@ -1,4 +1,4 @@
-"""Core logic and coordinator for Jaguar I-PACE Smart Charger."""
+"""Core logic and coordinator for Jaguar I-PACE Smart Charging."""
 from __future__ import annotations
 
 import asyncio

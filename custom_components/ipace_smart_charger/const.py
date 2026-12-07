@@ -1,4 +1,4 @@
-"""Constants for the Jaguar I-PACE Smart Charger integration."""
+"""Constants for the Jaguar I-PACE Smart Charging integration."""
 
 DOMAIN = "ipace_smart_charger"
 

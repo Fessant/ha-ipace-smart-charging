@@ -1,4 +1,4 @@
-"""Number platform for Jaguar I-PACE Smart Charger."""
+"""Number platform for Jaguar I-PACE Smart Charging."""
 from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
@@ -16,7 +16,7 @@ from .coordinator import IpaceSmartChargerCoordinator
 def _device_info(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name="Jaguar I-PACE Smart Charger",
+        name="Jaguar I-PACE Smart Charging",
         manufacturer="Jaguar / Community",
         model="I-PACE Smart EVSE Controller",
     )

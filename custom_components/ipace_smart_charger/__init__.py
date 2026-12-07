@@ -1,4 +1,4 @@
-"""The Jaguar I-PACE Smart Charger integration."""
+"""The Jaguar I-PACE Smart Charging integration."""
 from __future__ import annotations
 
 import logging
@@ -24,7 +24,7 @@ PLATFORMS: list[Platform] = [
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Jaguar I-PACE Smart Charger from a config entry."""
+    """Set up Jaguar I-PACE Smart Charging from a config entry."""
     coordinator = IpaceSmartChargerCoordinator(hass, entry)
     await coordinator.async_initialize()
 

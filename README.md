@@ -1,4 +1,4 @@
-# Jaguar I-PACE Smart Charger для Home Assistant
+# Jaguar I-PACE Smart Charging для Home Assistant
 
 [![hacs_badge](https://shields.io)](https://github.com)
 [![License: MIT](https://shields.io)](https://opensource.org)
@@ -32,14 +32,14 @@
    * *(За бажанням)* Датчики напруги/потужності мережі, погода (`weather.*`) та календар відключень (**Svitlo.live**).
 2. Відкрийте **HACS** → три крапки у правому верхньому куті → **Користувацькі репозиторії (Custom repositories)**.
 3. Вставте посилання на цей репозиторій, оберіть категорію **Інтеграція (Integration)** та натисніть **Додати**.
-4. Знайдіть **Jaguar I-PACE Smart Charger** у HACS, натисніть **Завантажити (Download)** та перезавантажте Home Assistant (**Налаштування → Система → Перезавантажити**).
+4. Знайдіть **Jaguar I-PACE Smart Charging** у HACS, натисніть **Завантажити (Download)** та перезавантажте Home Assistant (**Налаштування → Система → Перезавантажити**).
 
 ---
 
 ## Підключення інтеграції
 
 1. Перейдіть у **Налаштування → Пристрої та служби → + Додати інтеграцію**.
-2. Знайдіть **Jaguar I-PACE Smart Charger**.
+2. Знайдіть **Jaguar I-PACE Smart Charging**.
 3. У 4 кроках оберіть ваші сутності зі списку:
    * **Крок 1:** датчик батареї I-PACE (`sensor.*`), погоду (`weather.*`) та сервіс телефону для сповіщень і відкриття додатку Jaguar Remote (наприклад, `mobile_app_pixel_8_pro`, необов'язково).
    * **Крок 2:** перемикач старту зарядки (`switch.*`), регулятор струму (`number.*`), статус конектора (`sensor.*`) та лічильник кВт·год (`sensor.*`).

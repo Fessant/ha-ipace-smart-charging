@@ -42,7 +42,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Переналаштування Jaguar I-PACE Smart Charger",
+        "title": "Переналаштування Jaguar I-PACE Smart Charging",
         "data": {
           "car_battery_sensor": "Датчик батареї I-PACE (%)",
           "weather_entity": "Сутність погоди",

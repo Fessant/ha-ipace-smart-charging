@@ -1,4 +1,4 @@
-"""Config flow for Jaguar I-PACE Smart Charger integration."""
+"""Config flow for Jaguar I-PACE Smart Charging integration."""
 from __future__ import annotations
 
 from typing import Any
@@ -28,7 +28,7 @@ from .const import (
 
 
 class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Jaguar I-PACE Smart Charger."""
+    """Handle a config flow for Jaguar I-PACE Smart Charging."""
 
     VERSION = 1
 
@@ -116,7 +116,7 @@ class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._data.update(user_input)
             return self.async_create_entry(
-                title="Jaguar I-PACE Smart Charger",
+                title="Jaguar I-PACE Smart Charging",
                 data=self._data,
             )
 

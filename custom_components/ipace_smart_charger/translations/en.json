@@ -42,7 +42,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Reconfigure Jaguar I-PACE Smart Charger",
+        "title": "Reconfigure Jaguar I-PACE Smart Charging",
         "data": {
           "car_battery_sensor": "I-PACE Battery Sensor (%)",
           "weather_entity": "Weather Entity",
