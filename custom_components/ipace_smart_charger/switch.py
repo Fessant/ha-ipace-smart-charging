@@ -53,6 +53,13 @@ async def async_setup_entry(
                 name="I-PACE Manual Schedule Enabled",
                 icon="mdi:calendar-clock",
             ),
+            IpaceSettingSwitch(
+                coordinator,
+                entry,
+                key="show_schedule_panel",
+                name="I-PACE Show Schedule Panel",
+                icon="mdi:calendar-clock",
+            ),
         ]
     )
 

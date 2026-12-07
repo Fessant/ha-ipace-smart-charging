@@ -1,12 +1,15 @@
 # ==============================================================================
-# Jaguar I-PACE Smart Charging — МОБІЛЬНИЙ ДАШБОРД (MUSHROOM + APEXCHARTS)
+# JAGUAR I-PACE SMART CHARGING — ПОВНИЙ МОБІЛЬНИЙ ДАШБОРД
 # ==============================================================================
-# Перед збереженням замініть 4 сутності вашого обладнання (через Ctrl+H):
-# 1. switch.schneider_charge_control       -> ваш перемикач старту зарядки
-# 2. sensor.schneider_status_connector     -> ваш сенсор статусу конектора
-# 3. sensor.garage_deye_grid_l1_voltage    -> ваш датчик напруги мережі (В)
-# 4. sensor.garage_deye_grid_power         -> ваш датчик потужності імпорту (кВт)
-# (За бажанням також оновіть датчик потужності авто та % домашніх АКБ ESS)
+# Перед збереженням замініть 6 сутностей вашого обладнання (через Ctrl+H):
+# 1. switch.schneider_charge_control       -> перемикач старту зарядки
+# 2. sensor.schneider_status_connector     -> статус конектора станції
+# 3. sensor.schneider_realtime_power_kw    -> поточна потужність на авто (кВт)
+# 4. sensor.garage_deye_grid_l1_voltage    -> напруга вхідної мережі (В)
+# 5. sensor.garage_deye_grid_power         -> потужність імпорту з мережі (кВт)
+# 6. sensor.garage_deye_battery            -> заряд домашніх АКБ ESS (%)
+# 7. sensor.garage_deye_battery_power      -> потужність домашніх АКБ ESS (кВт)
+# 8. weather.golovna                       -> ваша сутність погоди
 # ==============================================================================
 
 views:
@@ -16,12 +19,14 @@ views:
     cards:
       - type: vertical-stack
         cards:
-          # 1. Верхній ряд живих індикаторів (Батарея авто, Мережа, Потужності)
+          # 1. Верхній ряд живих індикаторів (6 плиток)
           - type: horizontal-stack
             cards:
               - type: custom:mushroom-template-card
                 primary: "{{ states('sensor.i_pace_estimated_battery') }}%"
-                secondary: "({{ state_attr('sensor.i_pace_estimated_battery', 'minutes_since_sync') }} хв)"
+                secondary: >-
+                  ({{ state_attr('sensor.i_pace_estimated_battery',
+                  'minutes_since_sync') }} хв)
                 icon: mdi:car-electric
                 entity: sensor.i_pace_estimated_battery
                 vertical: true
@@ -39,8 +44,11 @@ views:
                   {% elif soc <= 90 %}
                     {% set ratio = (soc - 80) / 10.0 %}
                     rgb({{ (132 + 102 * ratio) | int }}, {{ (204 - 25 * ratio) | int }}, {{ (22 - 14 * ratio) | int }})
+                  {% elif soc < 95 %}
+                    {% set ratio = (soc - 90) / 5.0 %}
+                    rgb({{ (234 + 15 * ratio) | int }}, {{ (179 - 64 * ratio) | int }}, {{ (8 + 14 * ratio) | int }})
                   {% else %}
-                    rgb(239, 68, 68)
+                    {{ '#EF4444' if now().second % 2 == 0 else '#1E293B' }}
                   {% endif %}
                 badge_icon: mdi:wifi
                 badge_color: "{{ state_attr('sensor.i_pace_estimated_battery', 'icon_color') }}"
@@ -57,11 +65,19 @@ views:
                   {% if v <= 195 %}
                     rgb(220, 38, 38)
                   {% elif v <= 215 %}
-                    rgb(234, 179, 8)
-                  {% elif v <= 235 %}
-                    rgb(34, 197, 94)
+                    {% set ratio = (v - 195) / 20.0 %}
+                    rgb({{ (220 + 14 * ratio) | int }}, {{ (38 + 141 * ratio) | int }}, {{ (38 - 30 * ratio) | int }})
+                  {% elif v <= 230 %}
+                    {% set ratio = (v - 215) / 15.0 %}
+                    rgb({{ (234 - 200 * ratio) | int }}, {{ (179 + 18 * ratio) | int }}, {{ (8 + 86 * ratio) | int }})
+                  {% elif v <= 242 %}
+                    {% set ratio = (v - 230) / 12.0 %}
+                    rgb({{ (34 + 216 * ratio) | int }}, {{ (197 + 7 * ratio) | int }}, {{ (94 - 73 * ratio) | int }})
+                  {% elif v < 250 %}
+                    {% set ratio = (v - 242) / 8.0 %}
+                    rgb({{ (250 + 5 * ratio) | int }}, {{ (204 + 51 * ratio) | int }}, {{ (21 + 234 * ratio) | int }})
                   {% else %}
-                    rgb(250, 204, 21)
+                    rgb(255, 255, 255)
                   {% endif %}
 
               - type: custom:mushroom-entity-card
@@ -76,6 +92,12 @@ views:
                 layout: vertical
                 icon_color: teal
 
+              - type: custom:mushroom-entity-card
+                entity: sensor.garage_deye_battery_power
+                name: ESS
+                layout: vertical
+                icon_color: purple
+
               - type: custom:mushroom-template-card
                 primary: "{{ states('sensor.garage_deye_battery') | round(0) | int }}%"
                 secondary: ESS
@@ -86,122 +108,18 @@ views:
                 color: >
                   {% set soc = states('sensor.garage_deye_battery') | float(80) %}
                   {% if soc <= 15 %}
+                    {{ '#EF4444' if now().second % 2 == 0 else '#1E293B' }}
+                  {% elif soc >= 100 %}
                     #EF4444
                   {% elif soc <= 80 %}
-                    rgba(34, 197, 94, 0.75)
+                    {% set alpha = (0.2 + ((soc - 15) / 65.0) * 0.8) | round(2) %}
+                    rgba(34, 197, 94, {{ alpha }})
                   {% else %}
-                    rgb(34, 197, 94)
+                    {% set ratio = (soc - 80) / 20.0 %}
+                    rgb({{ (34 + 205 * ratio) | int }}, {{ (197 - 129 * ratio) | int }}, {{ (94 - 26 * ratio) | int }})
                   {% endif %}
 
-          # 2. Головні кнопки керування (із захистом подвійним тапом та підказкою)
-          - type: horizontal-stack
-            cards:
-              - type: custom:mushroom-template-card
-                primary: Зарядка авто
-                secondary: |
-                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
-                  {% if rem > 0 %}
-                    {{ ('Старт ' if is_state('switch.schneider_charge_control', 'off') else 'Стоп ') ~ rem ~ 'с (відм.)' }}
-                  {% elif state_attr('sensor.i_pace_logic_summary', 'double_tap_hint') %}
-                    Подвійний тап 👆
-                  {% elif state_attr('sensor.i_pace_logic_summary', 'soft_stop_running') %}
-                    Зниження струму...
-                  {% elif is_state('switch.schneider_charge_control', 'on') %}
-                    Увімкнено
-                  {% else %}
-                    Вимкнено
-                  {% endif %}
-                icon: "{{ 'mdi:timer-sand' if (states('sensor.i_pace_delay_countdown') | int(0) > 0) else 'mdi:ev-station' }}"
-                color: |
-                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
-                  {% if rem > 0 %}
-                    {{ 'amber' if is_state('switch.schneider_charge_control', 'off') else 'deep-orange' }}
-                  {% elif state_attr('sensor.i_pace_logic_summary', 'soft_stop_running') %}
-                    orange
-                  {% elif is_state('switch.schneider_charge_control', 'on') %}
-                    green
-                  {% else %}
-                    disabled
-                  {% endif %}
-                vertical: true
-                features_position: bottom
-                tap_action:
-                  action: call-service
-                  service: button.press
-                  target:
-                    entity_id: button.i_pace_double_tap_hint
-                double_tap_action:
-                  action: call-service
-                  service: button.press
-                  target:
-                    entity_id: button.i_pace_toggle_charge_10s_delay
-
-              - type: custom:mushroom-template-card
-                primary: Клімат
-                secondary: >
-                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
-                  {% set active = state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
-                  {% if rem > 0 and active %}
-                    {{ 'Старт ' ~ rem ~ 'с (відм.)' }}
-                  {% elif state_attr('sensor.i_pace_logic_summary', 'double_tap_hint') %}
-                    Подвійний тап 👆
-                  {% elif active %}
-                    Активний
-                  {% else %}
-                    Вимкнено
-                  {% endif %}
-                icon: mdi:fan
-                color: >
-                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
-                  {% set active = state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
-                  {% set temp = states('sensor.i_pace_forecast_min_temp') | float(0) %}
-                  {% if rem > 0 and active %}
-                    amber
-                  {% elif active %}
-                    {{ 'rgb(56, 189, 248)' if temp > 15 else 'rgb(239, 68, 68)' }}
-                  {% else %}
-                    {{ 'rgba(56, 189, 248, 0.35)' if temp > 15 else 'rgba(239, 68, 68, 0.35)' }}
-                  {% endif %}
-                vertical: true
-                features_position: bottom
-                tap_action:
-                  action: call-service
-                  service: button.press
-                  target:
-                    entity_id: button.i_pace_double_tap_hint
-                double_tap_action:
-                  action: call-service
-                  service: button.press
-                  target:
-                    entity_id: button.i_pace_toggle_climate_app
-
-          # 3. Живий інформер плану та логіки роботи
-          - type: custom:mushroom-template-card
-            multiline_secondary: true
-            primary: "{{ states('sensor.i_pace_logic_summary') }}"
-            secondary: "{{ state_attr('sensor.i_pace_logic_summary', 'secondary') }}"
-            icon: >
-              {% if state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
-                mdi:fire
-              {% elif is_state('switch.schneider_charge_control', 'on') %}
-                mdi:auto-fix
-              {% elif is_state('sensor.schneider_status_connector', 'Available') %}
-                mdi:power-plug-off-outline
-              {% else %}
-                mdi:brain
-              {% endif %}
-            color: >
-              {% if state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
-                deep-orange
-              {% elif is_state('switch.schneider_charge_control', 'on') %}
-                green
-              {% elif is_state('sensor.schneider_status_connector', 'Available') %}
-                disabled
-              {% else %}
-                blue
-              {% endif %}
-
-          # 4. 24-годинна візуальна шкала світла за календарем відключень
+          # 2. 24-годинна шкала світла за календарем відключень
           - type: custom:apexcharts-card
             header:
               show: false
@@ -216,6 +134,8 @@ views:
                 height: 58
                 toolbar:
                   show: false
+                sparkline:
+                  enabled: false
               grid:
                 show: false
                 padding:
@@ -274,7 +194,341 @@ views:
                   }
                   return data;
 
-          # 5. Регулятори мережі (Max A, Min V з пам'яттю День/Ніч, Range V)
+          # 3. Великий графік напруги та потужностей (6 годин + зум brush)
+          - type: custom:apexcharts-card
+            cache: false
+            experimental:
+              brush: true
+            header:
+              show: true
+              show_states: true
+              colorize_states: true
+            graph_span: 6h
+            span:
+              end: minute
+            brush:
+              selection_span: 1h
+              apex_config:
+                chart:
+                  height: 45
+                  sparkline:
+                    enabled: true
+                grid:
+                  padding:
+                    left: 22
+                    right: 22
+                yaxis:
+                  show: false
+                xaxis:
+                  labels:
+                    show: false
+                  axisTicks:
+                    show: false
+            update_interval: 15s
+            apex_config:
+              chart:
+                height: 155
+              legend:
+                show: false
+              stroke:
+                curve: smooth
+              xaxis:
+                labels:
+                  format: HH:mm
+            yaxis:
+              - id: voltage
+                min: 195
+                max: 245
+                decimals: 0
+                apex_config: null
+              - id: power
+                opposite: true
+                min: -6
+                max: 8
+                decimals: 2
+                apex_config: null
+            series:
+              - entity: sensor.garage_deye_grid_l1_voltage
+                name: Напруга
+                yaxis_id: voltage
+                type: line
+                stroke_width: 2
+                color: '#f59e0b'
+                group_by:
+                  func: avg
+                  duration: 1m
+                  start_with_last: false
+                show:
+                  in_brush: true
+              - entity: sensor.garage_deye_grid_power
+                name: З мережі
+                yaxis_id: power
+                type: area
+                opacity: 0.25
+                stroke_width: 2
+                color: '#3b82f6'
+                group_by:
+                  func: avg
+                  duration: 1m
+                  start_with_last: false
+              - entity: sensor.schneider_realtime_power_kw
+                name: На авто
+                yaxis_id: power
+                type: line
+                stroke_width: 2
+                color: '#10b981'
+                group_by:
+                  func: avg
+                  duration: 1m
+                  start_with_last: false
+              - entity: sensor.garage_deye_battery_power
+                name: ESS
+                yaxis_id: power
+                type: line
+                stroke_width: 2
+                color: '#a855f7'
+                group_by:
+                  func: avg
+                  duration: 1m
+                  start_with_last: false
+
+          # 4. Головні кнопки керування (із захистом подвійним тапом)
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Зарядка авто
+                secondary: |
+                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
+                  {% if rem > 0 %}
+                    {{ ('Старт ' if is_state('switch.schneider_charge_control', 'off') else 'Стоп ') ~ rem ~ 'с (відм.)' }}
+                  {% elif state_attr('sensor.i_pace_logic_summary', 'double_tap_hint') %}
+                    Подвійний тап 👆
+                  {% elif state_attr('sensor.i_pace_logic_summary', 'soft_stop_running') %}
+                    Зниження струму...
+                  {% elif is_state('switch.schneider_charge_control', 'on') %}
+                    Увімкнено
+                  {% else %}
+                    Вимкнено
+                  {% endif %}
+                icon: "{{ 'mdi:timer-sand' if (states('sensor.i_pace_delay_countdown') | int(0) > 0) else 'mdi:ev-station' }}"
+                color: |
+                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
+                  {% if rem > 0 %}
+                    {{ 'amber' if is_state('switch.schneider_charge_control', 'off') else 'deep-orange' }}
+                  {% elif state_attr('sensor.i_pace_logic_summary', 'soft_stop_running') %}
+                    orange
+                  {% elif is_state('switch.schneider_charge_control', 'on') %}
+                    green
+                  {% else %}
+                    disabled
+                  {% endif %}
+                vertical: true
+                features_position: bottom
+                tap_action:
+                  action: call-service
+                  service: button.press
+                  target:
+                    entity_id: button.i_pace_double_tap_hint
+                double_tap_action:
+                  action: call-service
+                  service: button.press
+                  target:
+                    entity_id: button.i_pace_toggle_charge_10s_delay
+
+              - type: custom:mushroom-template-card
+                primary: Клімат
+                secondary: >
+                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
+                  {% set active = state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
+                  {% if rem > 0 and active %}
+                    {{ 'Старт ' ~ rem ~ 'с (відм.)' }}
+                  {% elif state_attr('sensor.i_pace_logic_summary', 'double_tap_hint') %}
+                    Подвійний тап 👆
+                  {% elif active %}
+                    Активний
+                  {% else %}
+                    Вимкнено
+                  {% endif %}
+                icon: mdi:fan
+                color: >
+                  {% set w_state = states('weather.golovna') %}
+                  {% set temp = state_attr('weather.golovna', 'temperature') | float(0) %}
+                  {% set rem = states('sensor.i_pace_delay_countdown') | int(0) %}
+                  {% set active = state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
+                  {% if rem > 0 and active %}
+                    amber
+                  {% elif active %}
+                    {% if w_state == 'sunny' and temp > 15 %}
+                      rgb(56, 189, 248)
+                    {% elif w_state != 'sunny' and temp < 15 %}
+                      rgb(239, 68, 68)
+                    {% else %}
+                      deep-orange
+                    {% endif %}
+                  {% else %}
+                    {% if w_state == 'sunny' and temp > 15 %}
+                      rgba(56, 189, 248, 0.35)
+                    {% elif w_state != 'sunny' and temp < 15 %}
+                      rgba(239, 68, 68, 0.35)
+                    {% else %}
+                      disabled
+                    {% endif %}
+                  {% endif %}
+                vertical: true
+                features_position: bottom
+                tap_action:
+                  action: call-service
+                  service: button.press
+                  target:
+                    entity_id: button.i_pace_double_tap_hint
+                double_tap_action:
+                  action: call-service
+                  service: button.press
+                  target:
+                    entity_id: button.i_pace_toggle_climate_app
+
+          # 5. Рядок 6 компактних індикаторів та сервісних кнопок
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: "{{ 'Увімк.' if is_state('switch.i_pace_night_tariff_enabled', 'on') else 'Вимк.' }}"
+                secondary: Ніч
+                icon: mdi:weather-night
+                entity: switch.i_pace_night_tariff_enabled
+                color: "{{ 'indigo' if is_state('switch.i_pace_night_tariff_enabled', 'on') else 'disabled' }}"
+                vertical: true
+                features_position: bottom
+                tap_action:
+                  action: toggle
+
+              - type: custom:mushroom-template-card
+                primary: "{{ states('sensor.i_pace_target_soc') | int(60) }}%"
+                secondary: Ціль
+                icon: mdi:battery-check
+                entity: sensor.i_pace_target_soc
+                color: "{{ 'amber' if states('sensor.i_pace_target_soc') | int(60) >= 80 else 'green' }}"
+                vertical: true
+                features_position: bottom
+
+              - type: custom:mushroom-template-card
+                primary: "{{ states('sensor.i_pace_grid_voltage_6h_avg') | round(0) | int }} V"
+                secondary: 6г сер.
+                icon: mdi:chart-bell-curve-cumulative
+                entity: sensor.i_pace_grid_voltage_6h_avg
+                vertical: true
+                features_position: bottom
+                color: >
+                  {% set v = states('sensor.i_pace_grid_voltage_6h_avg') | float(220) %}
+                  {% if v <= 195 %}
+                    rgb(220, 38, 38)
+                  {% elif v <= 215 %}
+                    {% set ratio = (v - 195) / 20.0 %}
+                    {% set r = (220 + (14 * ratio)) | round(0) | int %}
+                    {% set g = (38 + (141 * ratio)) | round(0) | int %}
+                    {% set b = (38 - (30 * ratio)) | round(0) | int %}
+                    rgb({{ r }}, {{ g }}, {{ b }})
+                  {% elif v < 230 %}
+                    {% set ratio = (v - 215) / 15.0 %}
+                    {% set r = (234 - (200 * ratio)) | round(0) | int %}
+                    {% set g = (179 + (18 * ratio)) | round(0) | int %}
+                    {% set b = (8 + (86 * ratio)) | round(0) | int %}
+                    rgb({{ r }}, {{ g }}, {{ b }})
+                  {% else %}
+                    rgb(34, 197, 94)
+                  {% endif %}
+
+              - type: custom:mushroom-template-card
+                primary: >
+                  {% set s = states('sensor.schneider_status_connector') %}
+                  {% if s == 'Charging' %}
+                    Заряд
+                  {% elif s == 'Preparing' %}
+                    Готово
+                  {% elif s in ['SuspendedEV', 'SuspendedEVSE', 'Finishing'] %}
+                    Пауза
+                  {% elif s == 'Available' %}
+                    Немає
+                  {% else %}
+                    {{ s }}
+                  {% endif %}
+                secondary: Кабель
+                entity: sensor.schneider_status_connector
+                vertical: true
+                features_position: bottom
+                icon: "{{ 'mdi:power-plug-off' if is_state('sensor.schneider_status_connector', 'Available') else 'mdi:power-plug' }}"
+                color: >
+                  {% set s = states('sensor.schneider_status_connector') %}
+                  {% if s == 'Charging' %}
+                    green
+                  {% elif s in ['Preparing', 'SuspendedEV', 'SuspendedEVSE', 'Finishing'] %}
+                    amber
+                  {% else %}
+                    disabled
+                  {% endif %}
+
+              - type: custom:mushroom-template-card
+                primary: "{{ states('sensor.i_pace_forecast_min_temp') | round(0) | int }}°C"
+                secondary: Прогноз
+                icon: mdi:thermometer
+                entity: sensor.i_pace_forecast_min_temp
+                vertical: true
+                features_position: bottom
+                color: >
+                  {% set t = states('sensor.i_pace_forecast_min_temp') | float(0) %}
+                  {% if t <= -10 %}
+                    blue
+                  {% elif t <= 0 %}
+                    cyan
+                  {% else %}
+                    amber
+                  {% endif %}
+
+              - type: custom:mushroom-template-card
+                primary: HA
+                secondary: Reboot
+                icon: mdi:restart-alert
+                color: blue
+                vertical: true
+                features_position: bottom
+                tap_action:
+                  action: call-service
+                  service: button.press
+                  target:
+                    entity_id: button.i_pace_safe_restart_ha
+                  confirmation:
+                    text: >-
+                      Якщо авто зараз заряджається, система спершу плавно знизить струм
+                      і лише потім перезавантажить Home Assistant. Продовжити?
+
+          # 6. Горизонтальний інформер логіки та плану
+          - type: custom:mushroom-template-card
+            multiline_secondary: true
+            primary: "{{ states('sensor.i_pace_logic_summary') }}"
+            secondary: "{{ state_attr('sensor.i_pace_logic_summary', 'secondary') }}"
+            icon: |
+              {% if state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
+                mdi:fire
+              {% elif is_state('switch.schneider_charge_control', 'on') %}
+                mdi:auto-fix
+              {% elif is_state('sensor.schneider_status_connector', 'Available') %}
+                mdi:power-plug-off-outline
+              {% else %}
+                mdi:brain
+              {% endif %}
+            color: >
+              {% if state_attr('sensor.i_pace_logic_summary', 'warmup_active') %}
+                deep-orange
+              {% elif is_state('switch.schneider_charge_control', 'on') and (states('sensor.garage_deye_grid_power') | float(0) < 0.1) %}
+                red
+              {% elif is_state('switch.schneider_charge_control', 'on') %}
+                green
+              {% elif is_state('sensor.schneider_status_connector', 'Available') %}
+                disabled
+              {% else %}
+                blue
+              {% endif %}
+
+          # 7. Регулятори мережі (Max A, Min V День/Ніч, Range V)
           - type: horizontal-stack
             cards:
               - type: custom:mushroom-number-card
@@ -315,56 +569,155 @@ views:
                 icon_color: teal
                 display_mode: buttons
 
-          # 6. Ліміти заряду батареї (Глобальний макс., Будні, Вихідні)
-          - type: horizontal-stack
-            cards:
-              - type: custom:mushroom-number-card
-                entity: number.i_pace_global_max_soc
-                name: Макс %
-                icon: mdi:shield-lock
-                icon_color: red
-                display_mode: buttons
+          # 8. Акордеон розкладу прогріву, зсуву часу ±15 хв та розрахунків
+          - type: custom:mushroom-template-card
+            primary: Налаштування розкладу прогріву та розрахунки
+            secondary: >-
+              {{ 'Натисніть, щоб згорнути' if is_state('switch.i_pace_show_schedule_panel', 'on') else 'Нічний струм: ' ~ states('sensor.i_pace_night_current_kw_text') }}
+            icon: >-
+              {{ 'mdi:chevron-up' if is_state('switch.i_pace_show_schedule_panel', 'on') else 'mdi:calendar-clock' }}
+            entity: switch.i_pace_show_schedule_panel
+            icon_color: >-
+              {{ 'amber' if is_state('switch.i_pace_show_schedule_panel', 'on') else 'grey' }}
+            tap_action:
+              action: toggle
 
-              - type: custom:mushroom-number-card
-                entity: number.i_pace_weekday_target_soc
-                name: Будні %
-                icon: mdi:battery-60
-                icon_color: green
-                display_mode: buttons
+          - type: conditional
+            conditions:
+              - entity: switch.i_pace_show_schedule_panel
+                state: 'on'
+            card:
+              type: vertical-stack
+              cards:
+                - type: entities
+                  show_header_toggle: false
+                  entities:
+                    - entity: switch.i_pace_weekend_auto_preheat
+                      name: Автопрогрів у вихідні
+                    - entity: switch.i_pace_manual_schedule_enabled
+                      name: Ручний виїзд (будні / разовий)
 
-              - type: custom:mushroom-number-card
-                entity: number.i_pace_weekend_target_soc
-                name: Вихідні %
-                icon: mdi:battery-80
-                icon_color: orange
-                display_mode: buttons
+                - type: horizontal-stack
+                  cards:
+                    - type: vertical-stack
+                      cards:
+                        - type: custom:mushroom-template-card
+                          primary: Вихідні
+                          secondary: "{{ states('sensor.i_pace_warmup_start_time') }}"
+                          icon: mdi:clock-outline
+                          icon_color: blue
+                        - type: horizontal-stack
+                          cards:
+                            - type: custom:mushroom-template-card
+                              icon: mdi:minus
+                              icon_color: grey
+                              layout: vertical
+                              tap_action:
+                                action: call-service
+                                service: ipace_smart_charger.shift_weekend_time
+                                data:
+                                  minutes: -15
+                            - type: custom:mushroom-template-card
+                              icon: mdi:plus
+                              icon_color: grey
+                              layout: vertical
+                              tap_action:
+                                action: call-service
+                                service: ipace_smart_charger.shift_weekend_time
+                                data:
+                                  minutes: 15
 
-          # 7. Режими роботи та додаткові параметри
-          - type: entities
-            show_header_toggle: false
-            entities:
-              - entity: switch.i_pace_night_tariff_enabled
-                name: Нічний тариф (автопланування)
-              - entity: switch.i_pace_weekend_auto_preheat
-                name: Автопрогрів у вихідні
-              - entity: switch.i_pace_manual_schedule_enabled
-                name: Ручний виїзд (будні / разовий)
-              - entity: datetime.i_pace_manual_departure_datetime
-                name: Ручний час виїзду
-              - entity: number.i_pace_warmup_boost_current
-                name: Струм форсажу хітера (А)
-              - entity: number.i_pace_ess_min_soc_blackout
-                name: Мін. залишок АКБ ESS у блекаут (%)
-              - entity: number.i_pace_strong_grid_voltage_threshold
-                name: Поріг сильної мережі для 01:00 (В)
-              - type: button
-                name: Безпечне перезавантаження HA
-                icon: mdi:restart-alert
-                action_name: Рестарт
-                tap_action:
-                  action: call-service
-                  service: button.press
-                  target:
-                    entity_id: button.i_pace_safe_restart_ha
-                  confirmation:
-                    text: "Якщо авто зараз заряджається, система спершу плавно знизить струм і лише потім перезавантажить HA. Продовжити?"
+                    - type: vertical-stack
+                      cards:
+                        - type: custom:mushroom-template-card
+                          primary: Ручний
+                          secondary: >
+                            {% set dt = states('datetime.i_pace_manual_departure_datetime') | as_datetime | as_local %}
+                            {{ dt.strftime('%d.%m • %H:%M') }}
+                          icon: mdi:calendar-clock
+                          icon_color: amber
+                          entity: datetime.i_pace_manual_departure_datetime
+                        - type: horizontal-stack
+                          cards:
+                            - type: custom:mushroom-template-card
+                              icon: mdi:minus
+                              icon_color: grey
+                              layout: vertical
+                              tap_action:
+                                action: call-service
+                                service: ipace_smart_charger.shift_manual_datetime
+                                data:
+                                  minutes: -15
+                            - type: custom:mushroom-template-card
+                              icon: mdi:plus
+                              icon_color: grey
+                              layout: vertical
+                              tap_action:
+                                action: call-service
+                                service: ipace_smart_charger.shift_manual_datetime
+                                data:
+                                  minutes: 15
+
+                - type: horizontal-stack
+                  cards:
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_global_max_soc
+                      name: Макс %
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: red
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_weekday_target_soc
+                      name: Будні %
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: green
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_weekend_target_soc
+                      name: Вихідні %
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: amber
+
+                - type: horizontal-stack
+                  cards:
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_ess_min_soc_blackout
+                      name: ESS Min %
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: purple
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_strong_grid_voltage_threshold
+                      name: Str 01:00
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: cyan
+                    - type: custom:mushroom-number-card
+                      entity: number.i_pace_warmup_boost_current
+                      name: Хітер А
+                      secondary_info: none
+                      display_mode: buttons
+                      layout: default
+                      icon_color: deep-orange
+
+                - type: entities
+                  show_header_toggle: false
+                  entities:
+                    - entity: sensor.i_pace_night_current_kw_text
+                      name: Розрахований нічний струм
+                    - entity: sensor.i_pace_max_grid_limit_kw_text
+                      name: Стеля потужності (А / кВт)
+                    - entity: sensor.i_pace_warmup_duration
+                      name: Розрахована тривалість прогріву
+                    - entity: sensor.i_pace_warmup_start_time
+                      name: Час старту прогріву
+                    - entity: sensor.i_pace_available_grid_hours
+                      name: Світлих годин до 06:30
+                    - entity: sensor.i_pace_estimated_grid_capacity
+                      name: Спроможність лінії (кВт)

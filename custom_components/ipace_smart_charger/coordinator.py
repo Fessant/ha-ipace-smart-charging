@@ -87,6 +87,7 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "weekend_end_time": DEFAULT_WEEKEND_END_TIME,
             "manual_end_datetime": None,
             "estimated_grid_capacity_kw": 4.5,
+            "show_schedule_panel": False
         }
 
         # Runtime state
