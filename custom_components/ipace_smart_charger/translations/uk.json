@@ -2,60 +2,66 @@
   "config": {
     "step": {
       "user": {
-        "title": "Крок 1: Jaguar I-PACE та погода",
-        "description": "Оберіть датчик батареї авто, погоду для прогріву ВВБ та за бажанням сервіс телефону (наприклад, mobile_app_pixel_8_pro).",
+        "title": "Step 1: Jaguar I-PACE & Weather",
+        "description": "Select your car battery sensor, weather entity, and optional phone notify service (e.g. mobile_app_pixel_8_pro).",
         "data": {
-          "car_battery_sensor": "Датчик батареї I-PACE (%)",
-          "weather_entity": "Сутність погоди (для розрахунку прогріву)",
-          "mobile_notify_service": "Сервіс сповіщень телефону (необов'язково)"
+          "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "weather_entity": "Weather Entity (for battery preheating)",
+          "mobile_notify_service": "Mobile App Notify Service (optional)"
         }
       },
       "charger": {
-        "title": "Крок 2: Зарядна станція (OCPP / Wallbox)",
-        "description": "Оберіть сутності керування вашою зарядною станцією.",
+        "title": "Step 2: EV Charger (OCPP / Wallbox)",
+        "description": "Select the entities controlling your charging station.",
         "data": {
-          "charger_switch": "Перемикач старту/зупинки зарядки",
-          "charger_current_number": "Регулятор максимального струму (А)",
-          "charger_status_sensor": "Статус конектора станції",
-          "charger_energy_sensor": "Лічильник спожитої енергії (кВт·год, для живого %)",
-          "charger_current_sensor": "Поточний струм зарядки (А, необов'язково)"
+          "charger_switch": "Charge Control Switch",
+          "charger_current_number": "Maximum Current Control (A)",
+          "charger_status_sensor": "Connector Status Sensor",
+          "charger_energy_sensor": "Active Energy Import Register (kWh, optional)",
+          "charger_current_sensor": "Realtime Charging Current (A, optional)"
         }
       },
       "grid": {
-        "title": "Крок 3: Мережа та інвертор (необов'язково)",
-        "description": "Оберіть датчики напруги, потужності мережі та домашніх АКБ для адаптивного захисту лінії.",
+        "title": "Step 3: Grid & Inverter (Optional)",
+        "description": "Select grid voltage/power and home ESS battery sensors for adaptive grid protection.",
         "data": {
-          "grid_voltage_sensor": "Напруга вхідної мережі (В)",
-          "grid_power_sensor": "Потужність імпорту з мережі (кВт)",
-          "ess_battery_sensor": "Заряд домашніх АКБ ESS (%, необов'язково)"
+          "grid_voltage_sensor": "Grid Voltage Sensor (V)",
+          "grid_power_sensor": "Grid Import Power Sensor (kW)",
+          "ess_battery_sensor": "Home ESS Battery SOC (%, optional)"
         }
       },
       "schedule": {
-        "title": "Крок 4: Графік відключень світла (необов'язково)",
-        "description": "Оберіть календар відключень (наприклад, з інтеграції svitlo_live) для розумного зсуву старту зарядки.",
+        "title": "Step 4: Power Outages Schedule (Optional)",
+        "description": "Select your power outages calendar (e.g. from svitlo_live) to automatically adjust night charging start.",
         "data": {
-          "outages_calendar": "Календар графіка відключень"
+          "outages_calendar": "Outages Schedule Calendar"
         }
       }
+    },
+    "error": {
+      "no_car_integration": "No battery sensors found. Make sure JLR InControl / JLR Data Hub is installed first.",
+      "missing_car_battery": "Please select your Jaguar I-PACE battery SOC sensor.",
+      "no_charger_integration": "No charger control switches found. Please install OCPP or your EVSE integration first.",
+      "missing_charger_entities": "Both charger switch and maximum current control are required."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Переналаштування Jaguar I-PACE Smart Charging",
+        "title": "Reconfigure Jaguar I-PACE Smart Charging",
         "data": {
-          "car_battery_sensor": "Датчик батареї I-PACE (%)",
-          "weather_entity": "Сутність погоди",
-          "mobile_notify_service": "Сервіс сповіщень телефону",
-          "charger_switch": "Перемикач старту/зупинки зарядки",
-          "charger_current_number": "Регулятор максимального струму (А)",
-          "charger_status_sensor": "Статус конектора станції",
-          "charger_energy_sensor": "Лічильник спожитої енергії (кВт·год)",
-          "charger_current_sensor": "Поточний струм зарядки (А)",
-          "grid_voltage_sensor": "Напруга вхідної мережі (В)",
-          "grid_power_sensor": "Потужність імпорту з мережі (кВт)",
-          "ess_battery_sensor": "Заряд домашніх АКБ ESS (%)",
-          "outages_calendar": "Календар графіка відключень"
+          "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "weather_entity": "Weather Entity",
+          "mobile_notify_service": "Mobile App Notify Service",
+          "charger_switch": "Charge Control Switch",
+          "charger_current_number": "Maximum Current Control (A)",
+          "charger_status_sensor": "Connector Status Sensor",
+          "charger_energy_sensor": "Active Energy Import Register (kWh)",
+          "charger_current_sensor": "Realtime Charging Current (A)",
+          "grid_voltage_sensor": "Grid Voltage Sensor (V)",
+          "grid_power_sensor": "Grid Import Power Sensor (kW)",
+          "ess_battery_sensor": "Home ESS Battery SOC (%)",
+          "outages_calendar": "Outages Schedule Calendar"
         }
       }
     }

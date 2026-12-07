@@ -37,6 +37,12 @@
           "outages_calendar": "Outages Schedule Calendar"
         }
       }
+    },
+    "error": {
+      "no_car_integration": "No battery sensors found. Make sure JLR InControl / JLR Data Hub is installed first.",
+      "missing_car_battery": "Please select your Jaguar I-PACE battery SOC sensor.",
+      "no_charger_integration": "No charger control switches found. Please install OCPP or your EVSE integration first.",
+      "missing_charger_entities": "Both charger switch and maximum current control are required."
     }
   },
   "options": {

@@ -24,6 +24,22 @@
 
 ---
 
+### Швидке встановлення необхідних компонентів у HACS (в 1 клік):
+
+Натисніть на кнопки нижче — ваш Home Assistant автоматично відкриє потрібний репозиторій у HACS:
+
+1. **OCPP (керування зарядною станцією):**
+   [![Open in My HA](https://home-assistant.io)](https://home-assistant.io?owner=lbbrhzn&repository=ocpp&category=Integration)
+
+2. **Svitlo.live (графіки відключень світла):**
+   [![Open in My HA](https://home-assistant.io)](https://home-assistant.io?owner=chaichuk&repository=ha-svitlo-live&category=Integration)
+
+3. **Mushroom Cards (інтерфейс дашборду):**
+   [![Open in My HA](https://home-assistant.io)](https://home-assistant.io?owner=piitaya&repository=lovelace-mushroom&category=Dashboard)
+
+4. **ApexCharts Card (графіки та шкала світла):**
+   [![Open in My HA](https://home-assistant.io)](https://home-assistant.io?owner=RomRider&repository=apexcharts-card&category=Dashboard)
+   
 ## Встановлення через HACS
 
 1. Переконайтеся, що у вашому Home Assistant уже підключені:

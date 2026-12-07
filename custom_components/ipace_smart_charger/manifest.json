@@ -1,6 +1,11 @@
 {
   "domain": "ipace_smart_charger",
   "name": "Jaguar I-PACE Smart Charging",
+  "after_dependencies": [
+    "ocpp",
+    "svitlo_live",
+    "jlr_incontrol"
+  ],
   "codeowners": [
     "@Fessant"
   ],
@@ -10,5 +15,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
