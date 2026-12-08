@@ -194,7 +194,7 @@ views:
                   }
                   return data;
 
-          # 3. Великий графік напруги та потужностей (6 годин + зум brush)
+                    # 3. Великий графік напруги та потужностей (6 годин + зум brush)
           - type: custom:apexcharts-card
             cache: false
             experimental:
@@ -203,8 +203,6 @@ views:
             header:
               show: false
             graph_span: 6h
-            span:
-              end: minute
             brush:
               selection_span: 20m
               apex_config:
@@ -268,7 +266,7 @@ views:
                     color: '#ffffff'
                 group_by:
                   func: avg
-                  duration: 1m
+                  duration: 20s
                   start_with_last: false
                 show:
                   in_brush: true
@@ -281,7 +279,7 @@ views:
                 color: '#3b82f6'
                 group_by:
                   func: avg
-                  duration: 1m
+                  duration: 20s
                   start_with_last: false
               - entity: sensor.schneider_realtime_power_kw
                 name: На авто
@@ -291,7 +289,7 @@ views:
                 color: '#10b981'
                 group_by:
                   func: avg
-                  duration: 1m
+                  duration: 20s
                   start_with_last: false
               - entity: sensor.garage_deye_battery_power
                 name: ESS
@@ -301,9 +299,8 @@ views:
                 color: '#a855f7'
                 group_by:
                   func: avg
-                  duration: 1m
+                  duration: 20s
                   start_with_last: false
-
 
           # 4. Головні кнопки керування (із захистом подвійним тапом)
           - type: horizontal-stack
