@@ -208,13 +208,29 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._sync_telemetry_anchor()
 
     def _sync_telemetry_anchor(self) -> None:
-        """Capture baseline SOC and charger kWh counter."""
+        """Capture baseline SOC, ignoring 0/unavailable glitches and drops while plugged in."""
         raw_soc = self._get_float(self.cfg.get(CONF_CAR_BATTERY_SENSOR))
-        if raw_soc is not None:
-            self.anchor_soc = raw_soc
-            self.anchor_updated_at = dt_util.now()
-            energy = self._get_float(self.cfg.get(CONF_CHARGER_ENERGY_SENSOR), 0.0)
-            self.anchor_kwh = energy if energy is not None else 0.0
+        if raw_soc is None or raw_soc <= 0:
+            return
+
+        conn_status = self._get_str(self.cfg.get(CONF_CHARGER_STATUS_SENSOR), "Available")
+        is_plugged = conn_status in VALID_PLUGGED_STATES
+        current_est = self.get_estimated_battery() if self.anchor_soc is not None else None
+
+        # Ignore sudden drops (>3%) while cable remains connected
+        if is_plugged and current_est is not None and raw_soc < (current_est - 3):
+            _LOGGER.warning(
+                "Ignoring suspicious SOC drop from %s%% to %s%% while cable is connected",
+                current_est,
+                raw_soc,
+            )
+            return
+
+        self.anchor_soc = raw_soc
+        self.anchor_updated_at = dt_util.now()
+        energy = self._get_float(self.cfg.get(CONF_CHARGER_ENERGY_SENSOR), 0.0)
+        self.anchor_kwh = energy if energy is not None else 0.0
+
 
     @callback
     def _on_charger_switch_changed(self, event: Event) -> None:
@@ -235,7 +251,7 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @callback
     def _on_connector_changed(self, event: Event) -> None:
-        """Cancel warmup if cable is unplugged."""
+        """Cancel warmup and reset telemetry anchor when cable is unplugged."""
         new_state = event.data.get("new_state")
         if new_state and new_state.state == "Available":
             if self.warmup_active:
@@ -243,6 +259,7 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.warmup_started_at = None
             self.climate_started_socket = False
             self.delay_end_time = None
+            self._sync_telemetry_anchor()
 
     @callback
     def _on_calendar_changed(self, event: Event) -> None:
