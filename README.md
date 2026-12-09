@@ -7,7 +7,6 @@
 
 <p align="center">
   <img src="images/dashboard_main.png" width="32%" alt="Головний екран дашборду" />
-  <img src="images/dashboard_main_2.png" width="32%" alt="Головний екран дашборду" />
   <img src="images/dashboard_controls.png" width="32%" alt="Регулятори та ліміти" />
   <img src="images/config_flow.png" width="32%" alt="Майстер налаштування" />
 </p>
