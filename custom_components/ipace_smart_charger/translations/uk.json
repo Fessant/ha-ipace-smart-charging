@@ -6,6 +6,7 @@
         "description": "Select your car battery sensor, weather entity, and optional phone notify service (e.g. mobile_app_pixel_8_pro).",
         "data": {
           "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "car_12v_voltage_sensor": "I-PACE 12V Battery Voltage (V, optional)",
           "weather_entity": "Weather Entity (for battery preheating)",
           "mobile_notify_service": "Mobile App Notify Service (optional)"
         }
@@ -51,6 +52,7 @@
         "title": "Reconfigure Jaguar I-PACE Smart Charging",
         "data": {
           "car_battery_sensor": "I-PACE Battery Sensor (%)",
+          "car_12v_voltage_sensor": "I-PACE 12V Battery Voltage (V, optional)",
           "weather_entity": "Weather Entity",
           "mobile_notify_service": "Mobile App Notify Service",
           "charger_switch": "Charge Control Switch",

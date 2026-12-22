@@ -10,6 +10,7 @@ IPACE_APP_PACKAGE = "com.jlr.jaguar.incontrolremote.appstore"
 
 # Config flow keys — Step 1: Car & Climate
 CONF_CAR_BATTERY_SENSOR = "car_battery_sensor"
+CONF_CAR_12V_VOLTAGE_SENSOR = "car_12v_voltage_sensor"
 CONF_WEATHER_ENTITY = "weather_entity"
 CONF_MOBILE_NOTIFY_SERVICE = "mobile_notify_service"
 

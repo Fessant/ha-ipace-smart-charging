@@ -24,7 +24,7 @@ from .coordinator import IpaceSmartChargerCoordinator
 def _device_info(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name="Jaguar I-PACE Smart Charging",
+        name="I-PACE",
         manufacturer="Jaguar / Community",
         model="I-PACE Smart EVSE Controller",
     )
@@ -54,13 +54,16 @@ async def async_setup_entry(
             IpaceGridVoltage6hAvgSensor(coordinator, entry),
             IpaceNightCurrentKwTextSensor(coordinator, entry),
             IpaceMaxGridLimitKwTextSensor(coordinator, entry),
+            IpaceChargerPowerSensor(coordinator, entry),
+            Ipace12vBatteryStatsSensor(coordinator, entry),
+
         ]
     )
 
 
 class _BaseIpaceSensor(CoordinatorEntity[IpaceSmartChargerCoordinator], SensorEntity):
     """Base sensor class."""
-
+    _attr_has_entity_name = False
     def __init__(
         self,
         coordinator: IpaceSmartChargerCoordinator,
@@ -70,6 +73,8 @@ class _BaseIpaceSensor(CoordinatorEntity[IpaceSmartChargerCoordinator], SensorEn
     ) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
+        self._attr_suggested_object_id = f"i_pace_{key}"
+        self._attr_has_entity_name = False
         self._attr_name = name
         self._attr_device_info = _device_info(entry)
 
@@ -338,3 +343,42 @@ class IpaceMaxGridLimitKwTextSensor(_BaseIpaceSensor):
         volt = self.coordinator._get_float(self.coordinator.cfg.get("grid_voltage_sensor"), 220.0) or 220.0
         kw = round((amps * volt) / 1000.0, 2)
         return f"{amps} A / {kw} kW"
+
+class IpaceChargerPowerSensor(_BaseIpaceSensor):
+    """Realtime EV charger power in kW."""
+
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
+    _attr_icon = "mdi:ev-plug-type2"
+
+    def __init__(self, coordinator: IpaceSmartChargerCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator, entry, "charger_power", "I-PACE Charger Power")
+
+    @property
+    def native_value(self) -> float:
+        return self.coordinator.get_charger_realtime_power_kw()
+
+
+class Ipace12vBatteryStatsSensor(_BaseIpaceSensor):
+    """12V auxiliary battery voltage with 7-day min, idle avg, and DC-DC avg."""
+
+    _attr_device_class = SensorDeviceClass.VOLTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "V"
+    _attr_icon = "mdi:car-battery"
+
+    def __init__(self, coordinator: IpaceSmartChargerCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator, entry, "12v_battery_stats", "I-PACE 12V Battery Stats")
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.v12_current
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "min_7d": self.coordinator.get_12v_min_7d(),
+            "idle_avg": self.coordinator.v12_idle_avg,
+            "dcdc_avg": self.coordinator.v12_dcdc_avg,
+        }

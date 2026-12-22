@@ -4,12 +4,11 @@
 # Перед збереженням замініть 6 сутностей вашого обладнання (через Ctrl+H):
 # 1. switch.schneider_charge_control       -> перемикач старту зарядки
 # 2. sensor.schneider_status_connector     -> статус конектора станції
-# 3. sensor.schneider_realtime_power_kw    -> поточна потужність на авто (кВт)
-# 4. sensor.garage_deye_grid_l1_voltage    -> напруга вхідної мережі (В)
-# 5. sensor.garage_deye_grid_power         -> потужність імпорту з мережі (кВт)
-# 6. sensor.garage_deye_battery            -> заряд домашніх АКБ ESS (%)
-# 7. sensor.garage_deye_battery_power      -> потужність домашніх АКБ ESS (кВт)
-# 8. weather.golovna                       -> ваша сутність погоди
+# 3. sensor.garage_deye_grid_l1_voltage    -> напруга вхідної мережі (В)
+# 4. sensor.garage_deye_grid_power         -> потужність імпорту з мережі (кВт)
+# 5. sensor.garage_deye_battery            -> заряд домашніх АКБ ESS (%)
+# 6. sensor.garage_deye_battery_power      -> потужність домашніх АКБ ESS (кВт)
+# 7. weather.golovna                       -> ваша сутність погоди
 # ==============================================================================
 
 views:
@@ -87,7 +86,7 @@ views:
                 icon_color: blue
 
               - type: custom:mushroom-entity-card
-                entity: sensor.schneider_realtime_power_kw
+                entity: sensor.i_pace_charger_power
                 name: Car
                 layout: vertical
                 icon_color: teal
@@ -301,7 +300,7 @@ views:
                       func: avg
                       duration: 30s
                       fill: last
-                  - entity: sensor.schneider_realtime_power_kw
+                  - entity: sensor.i_pace_charger_power
                     name: На авто
                     yaxis_id: power
                     type: line
@@ -441,7 +440,6 @@ views:
                   service: button.press
                   target:
                     entity_id: button.i_pace_toggle_charge_10s_delay
-
               - type: custom:mushroom-template-card
                 primary: Клімат
                 secondary: >
@@ -493,6 +491,27 @@ views:
                   service: button.press
                   target:
                     entity_id: button.i_pace_toggle_climate_app
+              - type: custom:mushroom-template-card
+                multiline_secondary: true
+                primary: >
+                  {% set cur = states('sensor.i_pace_12v_battery_stats') %}
+                  {% set dcdc = state_attr('sensor.i_pace_12v_battery_stats', 'dcdc_avg') %}
+                  {{ cur }}V{{ ' • ⚡' ~ dcdc ~ 'V' if dcdc is not none else '' }}
+                secondary: >
+                  {% set min7 = state_attr('sensor.i_pace_12v_battery_stats', 'min_7d') | float(0) %}
+                  {% set idle = state_attr('sensor.i_pace_12v_battery_stats', 'idle_avg') %}
+                  Min {{ min7 | round(1) if min7 > 0 else '—' }}V • Idle {{ idle if idle is not none else '—' }}V
+                icon: mdi:car-battery
+                entity: sensor.i_pace_12v_battery_stats
+                vertical: true
+                features_position: bottom
+                color: >
+                  {% set min7 = state_attr('sensor.i_pace_12v_battery_stats', 'min_7d') | float(12.6) %}
+                  {% if min7 > 0 and min7 < 12.1 %}
+                    amber
+                  {% else %}
+                    #22c55e
+                  {% endif %}
 
           # 5. Рядок 6 компактних індикаторів та сервісних кнопок
           - type: horizontal-stack

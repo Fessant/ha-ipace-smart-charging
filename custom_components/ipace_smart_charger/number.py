@@ -16,7 +16,7 @@ from .coordinator import IpaceSmartChargerCoordinator
 def _device_info(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name="Jaguar I-PACE Smart Charging",
+        name="I-PACE",
         manufacturer="Jaguar / Community",
         model="I-PACE Smart EVSE Controller",
     )
@@ -143,6 +143,8 @@ class IpaceSettingNumber(CoordinatorEntity[IpaceSmartChargerCoordinator], Number
         super().__init__(coordinator)
         self._key = key
         self._attr_unique_id = f"{entry.entry_id}_{key}"
+        self._attr_suggested_object_id = f"i_pace_{key}"
+        self._attr_has_entity_name = False
         self._attr_name = name
         self._attr_icon = icon
         self._attr_native_min_value = min_val
@@ -172,6 +174,7 @@ class IpaceActiveMinVoltageNumber(CoordinatorEntity[IpaceSmartChargerCoordinator
     def __init__(self, coordinator: IpaceSmartChargerCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_grid_voltage_min"
+        self._attr_has_entity_name = False
         self._attr_name = "I-PACE Grid Voltage Min"
         self._attr_device_info = _device_info(entry)
 

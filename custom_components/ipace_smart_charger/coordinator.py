@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_CAR_BATTERY_SENSOR,
+    CONF_CAR_12V_VOLTAGE_SENSOR,
     CONF_CHARGER_CURRENT_NUMBER,
     CONF_CHARGER_CURRENT_SENSOR,
     CONF_CHARGER_ENERGY_SENSOR,
@@ -106,6 +107,11 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # Rolling 6h voltage history (timestamp, voltage)
         self._voltage_history: deque[tuple[datetime, float]] = deque(maxlen=4320)
+        # 12V battery tracking (7-day rolling min, idle avg, DC-DC avg)
+        self._v12_history: deque[tuple[datetime, float]] = deque(maxlen=10080)
+        self.v12_current: float | None = None
+        self.v12_idle_avg: float | None = None
+        self.v12_dcdc_avg: float | None = None
 
         # Cached external data
         self.forecast_min_temp: float = 0.0
@@ -149,6 +155,15 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.hass, [car_sensor], self._on_car_battery_changed
                 )
             )
+        v12_sensor = self.cfg.get(CONF_CAR_12V_VOLTAGE_SENSOR)
+        if v12_sensor:
+            self._update_12v_stats()
+            self._unsubs.append(
+                async_track_state_change_event(
+                    self.hass, [v12_sensor], self._on_12v_battery_changed
+                )
+            )
+
 
         # Subscribe to charger switch changes
         charger_sw = self.cfg.get(CONF_CHARGER_SWITCH)
@@ -206,6 +221,33 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _on_car_battery_changed(self, event: Event) -> None:
         """Update telemetry anchor when JLR reports new SOC."""
         self._sync_telemetry_anchor()
+
+    def _on_12v_battery_changed(self, event: Event) -> None:
+        """Update 12V battery statistics when new reading arrives."""
+        self._update_12v_stats()
+
+    def _update_12v_stats(self) -> None:
+        """Calculate current, 7-day min, idle EMA, and DC-DC EMA for 12V battery."""
+        v = self._get_float(self.cfg.get(CONF_CAR_12V_VOLTAGE_SENSOR))
+        if v is None or not (8.0 < v < 20.0):
+            return
+        now = dt_util.now()
+        self.v12_current = round(v, 1)
+        self._v12_history.append((now, v))
+        cutoff = now - timedelta(days=7)
+        while self._v12_history and self._v12_history[0][0] < cutoff:
+            self._v12_history.popleft()
+
+        if v <= 15.2:
+            self.v12_idle_avg = round(
+                (self.v12_idle_avg * 0.7 + v * 0.3) if self.v12_idle_avg is not None else v,
+                1,
+            )
+        else:
+            self.v12_dcdc_avg = round(
+                (self.v12_dcdc_avg * 0.7 + v * 0.3) if self.v12_dcdc_avg is not None else v,
+                1,
+            )
 
     def _sync_telemetry_anchor(self) -> None:
         """Capture baseline SOC, ignoring 0/unavailable glitches and drops while plugged in."""
@@ -754,6 +796,20 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return v if v is not None else 225.0
         total = sum(v for _, v in self._voltage_history)
         return round(total / len(self._voltage_history), 1)
+
+    def get_12v_min_7d(self) -> float | None:
+        """Return 7-day minimum 12V battery voltage."""
+        if not self._v12_history:
+            return self.v12_current
+        return round(min(v for _, v in self._v12_history), 1)
+
+    def get_charger_realtime_power_kw(self) -> float:
+        """Calculate live EV charger power in kW (current * grid voltage)."""
+        if not self._is_charger_on():
+            return 0.0
+        amp = self._get_float(self.cfg.get(CONF_CHARGER_CURRENT_SENSOR), 0.0) or 0.0
+        volt = self._get_float(self.cfg.get(CONF_GRID_VOLTAGE_SENSOR), 220.0) or 220.0
+        return round((amp * volt) / 1000.0, 2)
 
     async def _update_ema_grid_capacity(self) -> None:
         """Self-learning EMA estimation of grid capacity (kW) down to V_min."""

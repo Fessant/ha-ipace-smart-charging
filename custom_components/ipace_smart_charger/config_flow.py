@@ -25,6 +25,7 @@ from .const import (
     CONF_WEATHER_ENTITY,
     DOMAIN,
     VALID_PLUGGED_STATES,
+    CONF_CAR_12V_VOLTAGE_SENSOR,
 )
 
 
@@ -130,6 +131,13 @@ class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 exclude_keywords=("estimated_battery", "target_soc", "ess", "deye", "inverter", "phone", "pixel", "iphone"),
                 fallback_first=True,
             ),
+            CONF_CAR_12V_VOLTAGE_SENSOR: _match_entity(
+                self.hass,
+                "sensor",
+                ("12v", "12_v", "auxiliary_battery", "starter_battery"),
+                device_class="voltage",
+                exclude_keywords=("grid", "deye", "inverter", "pv", "solar", "12v_battery_stats"),
+            ),
             CONF_WEATHER_ENTITY: _match_entity(
                 self.hass,
                 "weather",
@@ -145,6 +153,9 @@ class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         raw_schema = {
             vol.Required(CONF_CAR_BATTERY_SENSOR): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="battery")
+            ),
+            vol.Optional(CONF_CAR_12V_VOLTAGE_SENSOR): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="voltage")
             ),
             vol.Optional(CONF_WEATHER_ENTITY): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="weather")
@@ -341,6 +352,12 @@ class IpaceSmartChargerOptionsFlow(config_entries.OptionsFlow):
                     default=current.get(CONF_CAR_BATTERY_SENSOR),
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor", device_class="battery")
+                ),
+                vol.Optional(
+                    CONF_CAR_12V_VOLTAGE_SENSOR,
+                    description={"suggested_value": current.get(CONF_CAR_12V_VOLTAGE_SENSOR)},
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="sensor", device_class="voltage")
                 ),
                 vol.Optional(
                     CONF_WEATHER_ENTITY,
