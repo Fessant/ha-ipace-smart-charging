@@ -127,8 +127,7 @@ views:
             span:
               start: hour
             update_interval: 1m
-            experimental:
-              color_threshold: true
+            layout: modern
             apex_config:
               chart:
                 height: 58
@@ -159,7 +158,7 @@ views:
               yaxis:
                 show: false
                 min: 0
-                max: 60
+                max: 1
               plotOptions:
                 bar:
                   columnWidth: 92%
@@ -168,18 +167,31 @@ views:
                 enabled: true
                 x:
                   format: HH:mm
+                'true':
+                  title:
+                    formatter: |
+                      [[[ return ''; ]]]
+                  formatter: |
+                    [[[
+                      if (value >= 0.95) return '🟢 Світло є (підтверджено)';
+                      if (value >= 0.8) return '🟢 Світло (графік очікується)';
+                      if (value >= 0.4) return '🟡 Часткове відключення';
+                      return '🔴 Відключення';
+                    ]]]
               legend:
                 show: false
             series:
               - entity: sensor.i_pace_outage_timeline_24h
-                name: Світло (хв)
+                name: Статус
                 type: column
                 color_threshold:
-                  - value: 0
+                  - value: 0.2
                     color: '#ef4444'
-                  - value: 20
-                    color: '#f59e0b'
-                  - value: 45
+                  - value: 0.55
+                    color: '#eab308'
+                  - value: 0.85
+                    color: rgba(34, 197, 94, 0.30)
+                  - value: 1
                     color: '#22c55e'
                 data_generator: |
                   const code = entity.state || '';
@@ -189,118 +201,203 @@ views:
                   for (let i = 0; i < code.length; i++) {
                     const t = now.getTime() + i * 3600 * 1000;
                     const ch = code[i];
-                    const val = ch === '1' ? 60 : (ch === '2' ? 30 : 8);
-                    data.push([t, val]);
+                    const y = ch === '1' ? 1.0 : (ch === '3' ? 0.9 : (ch === '2' ? 0.55 : 0.2));
+                    data.push([t, y]);
                   }
                   return data;
 
-                    # 3. Великий графік напруги та потужностей (6 годин + зум brush)
-          - type: custom:apexcharts-card
-            cache: false
-            experimental:
-              brush: true
-              color_threshold: true
-            header:
-              show: false
-            graph_span: 6h
-            brush:
-              selection_span: 20m
-              apex_config:
-                chart:
-                  height: 45
-                  sparkline:
-                    enabled: true
-                grid:
-                  padding:
-                    left: 25
-                    right: 30
-                yaxis:
-                  show: false
-                xaxis:
-                  labels:
-                    show: false
-                  axisTicks:
-                    show: false
-            update_interval: 15s
-            apex_config:
-              chart:
-                height: 185
-              legend:
-                show: false
-              stroke:
-                curve: smooth
-              xaxis:
-                labels:
-                  format: HH:mm
-            yaxis:
-              - id: voltage
-                min: 195
-                max: 245
-                decimals: 0
-                apex_config:
-                  tickAmount: 5
-              - id: power
-                opposite: true
-                min: -6
-                max: 8
-                decimals: 2
-                apex_config:
-                  tickAmount: 5
-            series:
-              - entity: sensor.garage_deye_grid_l1_voltage
-                name: Напруга
-                yaxis_id: voltage
-                type: line
-                stroke_width: 2
-                color: '#22c55e'
-                color_threshold:
-                  - value: 195
-                    color: '#dc2626'
-                  - value: 215
-                    color: '#eab308'
-                  - value: 230
-                    color: '#22c55e'
-                  - value: 242
-                    color: '#facc15'
-                  - value: 250
-                    color: '#ffffff'
-                group_by:
-                  func: avg
-                  duration: 20s
-                  start_with_last: false
+
+          # 3. Великий графік напруги та потужностей (плавне усереднення 30s + огляд 24г)
+          - type: vertical-stack
+            cards:
+              - type: custom:apexcharts-card
+                layout: classic
+                cache: false
                 show:
-                  in_brush: true
-              - entity: sensor.garage_deye_grid_power
-                name: З мережі
-                yaxis_id: power
-                type: area
-                opacity: 0.25
-                stroke_width: 2
-                color: '#3b82f6'
-                group_by:
-                  func: avg
-                  duration: 20s
-                  start_with_last: false
-              - entity: sensor.schneider_realtime_power_kw
-                name: На авто
-                yaxis_id: power
-                type: line
-                stroke_width: 2
-                color: '#10b981'
-                group_by:
-                  func: avg
-                  duration: 20s
-                  start_with_last: false
-              - entity: sensor.garage_deye_battery_power
-                name: ESS
-                yaxis_id: power
-                type: line
-                stroke_width: 2
-                color: '#a855f7'
-                group_by:
-                  func: avg
-                  duration: 20s
-                  start_with_last: false
+                  background: false
+                header:
+                  show: false
+                graph_span: 20m
+                range_selector:
+                  layout:
+                    top:
+                      center:
+                        - presets
+                  presets:
+                    - last_10m
+                    - last_20m
+                    - last_1h
+                    - last_3h
+                    - last_6h
+                    - last_12h
+                    - last_24h
+                update_interval: 30s
+                card_mod:
+                  style: |
+                    ha-card {
+                      padding-top: 6px !important;
+                    }
+                apex_config:
+                  chart:
+                    height: 205
+                  grid:
+                    padding:
+                      top: -12
+                  legend:
+                    show: false
+                  stroke:
+                    curve: smooth
+                  xaxis:
+                    labels:
+                      format: HH:mm
+                yaxis:
+                  - id: voltage
+                    min: 195
+                    max: 245
+                    decimals: 0
+                    apex_config:
+                      tickAmount: 5
+                  - id: power
+                    opposite: true
+                    min: -12
+                    max: 12
+                    decimals: 2
+                    apex_config:
+                      tickAmount: 6
+                series:
+                  - entity: sensor.garage_deye_grid_l1_voltage
+                    name: Напруга
+                    yaxis_id: voltage
+                    type: line
+                    stroke_width: 2
+                    color: '#22c55e'
+                    color_threshold:
+                      - value: 195
+                        color: '#dc2626'
+                      - value: >-
+                          [[[ return
+                          parseFloat(hass.states['number.i_pace_grid_voltage_min']?.state
+                          || 215); ]]]
+                        color: '#eab308'
+                      - value: 230
+                        color: '#22c55e'
+                      - value: 242
+                        color: '#facc15'
+                      - value: 250
+                        color: '#ffffff'
+                    group_by:
+                      func: avg
+                      duration: 30s
+                      fill: last
+                  - entity: sensor.garage_deye_grid_power
+                    name: З мережі
+                    yaxis_id: power
+                    type: area
+                    opacity: 0.25
+                    stroke_width: 2
+                    stroke_dash: 5
+                    color: '#3b82f6'
+                    group_by:
+                      func: avg
+                      duration: 30s
+                      fill: last
+                  - entity: sensor.schneider_realtime_power_kw
+                    name: На авто
+                    yaxis_id: power
+                    type: line
+                    stroke_width: 2
+                    stroke_dash: 5
+                    color: '#10b981'
+                    group_by:
+                      func: avg
+                      duration: 30s
+                      fill: last
+                  - entity: sensor.garage_deye_battery_power
+                    name: ESS
+                    yaxis_id: power
+                    type: line
+                    stroke_width: 2
+                    color: '#a855f7'
+                    group_by:
+                      func: avg
+                      duration: 30s
+                      fill: last
+
+              - type: custom:apexcharts-card
+                layout: modern
+                cache: false
+                show:
+                  background: false
+                header:
+                  show: false
+                graph_span: 24h
+                downsample: true
+                update_interval: 1m
+                card_mod:
+                  style: |
+                    ha-card {
+                      margin-top: -10px !important;
+                      padding-bottom: 6px !important;
+                    }
+                apex_config:
+                  chart:
+                    height: 35
+                    toolbar:
+                      show: false
+                    sparkline:
+                      enabled: true
+                  grid:
+                    padding:
+                      left: 25
+                      right: 30
+                  legend:
+                    show: false
+                  stroke:
+                    curve: smooth
+                  xaxis:
+                    labels:
+                      show: false
+                    axisBorder:
+                      show: false
+                    axisTicks:
+                      show: false
+                yaxis:
+                  - min: 195
+                    max: 245
+                    show: false
+                series:
+                  - entity: sensor.garage_deye_grid_l1_voltage
+                    name: Напруга 24г
+                    type: line
+                    stroke_width: 2
+                    color: '#22c55e'
+                    color_threshold:
+                      - value: 195
+                        color: '#dc2626'
+                      - value: >-
+                          [[[ return
+                          parseFloat(hass.states['number.i_pace_grid_voltage_min']?.state
+                          || 215); ]]]
+                        color: '#eab308'
+                      - value: 230
+                        color: '#22c55e'
+                      - value: 242
+                        color: '#facc15'
+                      - value: 250
+                        color: '#ffffff'
+                    group_by:
+                      func: time_avg
+                      duration: 2m
+                      start_with_last: false
+            card_mod:
+              style: |
+                ha-card, .card-content {
+                  background: var(--ha-card-background, var(--card-background-color, #1c1c1c)) !important;
+                  border: 1px solid var(--ha-card-border-color, rgba(255,255,255,0.12)) !important;
+                  border-radius: var(--ha-card-border-radius, 12px) !important;
+                  overflow: hidden;
+                }
+
 
           # 4. Головні кнопки керування (із захистом подвійним тапом)
           - type: horizontal-stack

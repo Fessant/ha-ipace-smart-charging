@@ -946,9 +946,16 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             and needed <= 25
             and self.available_grid_hours > 4.5
         ):
-            primary = "План: старт о 01:00 (сильна мережа)"
+            if 60 <= mins < 390:
+                primary = "Нічний тариф: очікування старту (до 06:30)"
+            else:
+                primary = "План: старт о 01:00 (сильна мережа)"
         else:
-            primary = "План: старт о 23:30 (нічний тариф)"
+            if mins >= 1410 or mins < 390:
+                primary = "Нічний тариф: очікування старту (до 06:30)"
+            else:
+                primary = "План: старт о 23:30 (нічний тариф)"
+
 
         if needed > 0:
             secondary = f"Треба +{needed}% ({kwh} кВт·год) • Світла: {avail_h} год • Лінія: {cap_kw} кВт ({avg_v} В)"
@@ -1096,6 +1103,8 @@ class IpaceSmartChargerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 bars.append("0")
             elif sec > 300:
                 bars.append("2")
+            elif h_start >= midnight and not has_tomorrow:
+                bars.append("3")
             else:
                 bars.append("1")
         self.timeline_24h = "".join(bars)
