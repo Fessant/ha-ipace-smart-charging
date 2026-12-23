@@ -25,6 +25,7 @@ CONF_CHARGER_CURRENT_SENSOR = "charger_current_sensor"
 CONF_GRID_VOLTAGE_SENSOR = "grid_voltage_sensor"
 CONF_GRID_POWER_SENSOR = "grid_power_sensor"
 CONF_ESS_BATTERY_SENSOR = "ess_battery_sensor"
+CONF_ESS_POWER_SENSOR = "ess_power_sensor"
 
 # Config flow keys — Step 4: Outages Schedule (Optional)
 CONF_OUTAGES_CALENDAR = "outages_calendar"

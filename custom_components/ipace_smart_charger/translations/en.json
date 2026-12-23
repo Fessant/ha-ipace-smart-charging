@@ -28,7 +28,8 @@
         "data": {
           "grid_voltage_sensor": "Grid Voltage Sensor (V)",
           "grid_power_sensor": "Grid Import Power Sensor (kW)",
-          "ess_battery_sensor": "Home ESS Battery SOC (%, optional)"
+          "ess_battery_sensor": "Home ESS Battery SOC (%, optional)",
+          "ess_power_sensor": "Home ESS Battery Power (kW, optional)"
         }
       },
       "schedule": {

@@ -26,6 +26,7 @@ from .const import (
     DOMAIN,
     VALID_PLUGGED_STATES,
     CONF_CAR_12V_VOLTAGE_SENSOR,
+    CONF_ESS_POWER_SENSOR,
 )
 
 
@@ -271,6 +272,13 @@ class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 device_class="battery",
                 exclude_keywords=("i_pace", "ipace", "jaguar", "jlr", "phone", "pixel", car_battery.lower()),
             ),
+            CONF_ESS_POWER_SENSOR: _match_entity(
+                self.hass,
+                "sensor",
+                ("deye_battery_power", "ess_battery_power", "battery_power", "inverter_battery_power"),
+                device_class="power",
+                exclude_keywords=("grid", "pv", "solar", "load", "schneider", "charger_power"),
+            ),
         }
 
         raw_schema = {
@@ -282,6 +290,9 @@ class IpaceSmartChargerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ),
             vol.Optional(CONF_ESS_BATTERY_SENSOR): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="battery")
+            ),
+            vol.Optional(CONF_ESS_POWER_SENSOR): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="power")
             ),
         }
 
@@ -417,6 +428,13 @@ class IpaceSmartChargerOptionsFlow(config_entries.OptionsFlow):
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor", device_class="battery")
                 ),
+                vol.Optional(
+                    CONF_ESS_POWER_SENSOR,
+                    description={"suggested_value": current.get(CONF_ESS_POWER_SENSOR)},
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="sensor", device_class="power")
+                ),
+
                 vol.Optional(
                     CONF_OUTAGES_CALENDAR,
                     description={"suggested_value": current.get(CONF_OUTAGES_CALENDAR)},
