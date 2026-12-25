@@ -1,6 +1,6 @@
 # Jaguar I-PACE Smart Charging для Home Assistant
 
-[![hacs_badge](https://shields.io)](https://github.com)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://github.com/custom-components/hacs)
 [![License: MIT](https://shields.io)](https://opensource.org)
 
 Спеціалізована інтеграція для розумного керування зарядкою та передпусковим прогрівом **Jaguar I-PACE** (84.7 кВт·год) із захистом слабкої мережі, нічним тарифом, інтеграцією з графіками відключень світла, гібридними інверторами та **автоматичним створенням готового мобільного дашборду**.
@@ -39,7 +39,7 @@
 
 | Компонент | Інтеграція | Репозиторій GitHub |
 | :--- | :--- | :--- |
-| **Автомобіль** | **JLR InControl** | `msp1974/homeassistant-jlrincontrol` |
+| **Автомобіль** | **JLR InControl** | `willbeeching/ha-jlr-incontrol` |
 | **Зарядна станція** | **OCPP** | `lbbrhzn/ocpp` |
 | **Інвертор (Deye)** | **Solarman Stick Logger** | `davidrapan/ha-solarman` |
 | **Графіки відключень** *(опціонально)* | **Svitlo.live** | `chaichuk/svitlo_live` |
